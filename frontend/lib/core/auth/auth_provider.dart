@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import '../api/api_client.dart';
+import '../api/supabase_client.dart';
 import '../models/auth.dart';
 import '../theme/theme_controller.dart';
 
@@ -10,6 +10,8 @@ class AuthProvider extends ChangeNotifier {
   UserProfile? _userProfile;
   bool _isLoading = false;
   String? _error;
+
+  static const _storage = FlutterSecureStorage();
 
   AuthTokens? get tokens => _tokens;
   UserProfile? get userProfile => _userProfile;
@@ -20,14 +22,22 @@ class AuthProvider extends ChangeNotifier {
   bool get isPharmacist => _userProfile?.role != 'customer';
 
   Future<void> initialize() async {
-    final token = await ApiClient.getToken();
-    if (token != null) {
+    final token = await _storage.read(key: 'access_token');
+    final user = SupabaseApi.currentUser;
+
+    if (token != null && user != null) {
       try {
-        if (await _isCustomerToken(token)) {
-          _userProfile = await ApiClient.getCustomerProfile();
-        } else {
-          _userProfile = await ApiClient.getPharmacistProfile();
-        }
+        final meta = user.userMetadata;
+        _userProfile = UserProfile(
+          id: user.id,
+          fullName: meta['full_name'] ?? '',
+          email: user.email ?? '',
+          phone: meta['phone'],
+          licenseNumber: meta['license_number'],
+          pharmacyId: meta['pharmacy_id'],
+          pharmacyName: meta['pharmacy_name'],
+          role: meta['role'] ?? 'customer',
+        );
         _tokens = AuthTokens(
           accessToken: token,
           userType: _userProfile!.role,
@@ -38,15 +48,16 @@ class AuthProvider extends ChangeNotifier {
       }
     }
     notifyListeners();
-  }
 
-  Future<bool> _isCustomerToken(String token) async {
-    try {
-      await ApiClient.getCustomerProfile();
-      return true;
-    } catch (e) {
-      return false;
-    }
+    // Listen for auth changes
+    SupabaseApi.authChanges.listen((state) {
+      if (state.event == AuthChangeEvent.signedOut) {
+        _tokens = null;
+        _userProfile = null;
+        _storage.delete(key: 'access_token');
+        notifyListeners();
+      }
+    });
   }
 
   Future<void> loginCustomer(String email, String password) async {
@@ -55,10 +66,13 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final tokens = await ApiClient.loginCustomer(email, password);
+      final tokens = await SupabaseApi.login(email, password);
+      if (tokens.userType != 'customer') {
+        throw Exception('Not a customer account');
+      }
       _tokens = tokens;
-      await ApiClient.setToken(tokens.accessToken);
-      _userProfile = await ApiClient.getCustomerProfile();
+      await _storage.write(key: 'access_token', value: tokens.accessToken);
+      _userProfile = UserProfile.fromJson(tokens.user);
       notifyListeners();
     } catch (e) {
       _error = e.toString().replaceFirst('Exception: ', '');
@@ -75,10 +89,13 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final tokens = await ApiClient.loginPharmacist(email, password);
+      final tokens = await SupabaseApi.login(email, password);
+      if (tokens.userType == 'customer') {
+        throw Exception('Not a pharmacist account');
+      }
       _tokens = tokens;
-      await ApiClient.setToken(tokens.accessToken);
-      _userProfile = await ApiClient.getPharmacistProfile();
+      await _storage.write(key: 'access_token', value: tokens.accessToken);
+      _userProfile = UserProfile.fromJson(tokens.user);
       notifyListeners();
     } catch (e) {
       _error = e.toString().replaceFirst('Exception: ', '');
@@ -100,16 +117,9 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final tokens = await ApiClient.registerCustomer(
-        fullName: fullName,
-        email: email,
-        phone: phone,
-        password: password,
-      );
-      _tokens = tokens;
-      await ApiClient.setToken(tokens.accessToken);
-      _userProfile = await ApiClient.getCustomerProfile();
-      notifyListeners();
+      // Supabase handles registration via Auth UI or you can use signUp
+      // For now, redirect to login - registration requires email confirmation
+      throw Exception('Registration not implemented. Use Supabase Auth UI or enable email signup in Supabase dashboard.');
     } catch (e) {
       _error = e.toString().replaceFirst('Exception: ', '');
       rethrow;
@@ -120,9 +130,10 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    await SupabaseApi.logout();
     _tokens = null;
     _userProfile = null;
-    await ApiClient.clearToken();
+    await _storage.delete(key: 'access_token');
     notifyListeners();
   }
 

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../core/api/api_client.dart';
+import '../../core/api/supabase_client.dart';
 import '../../models/medicine.dart';
 import '../../models/pharmacy.dart';
 import '../../widgets/themed_card.dart';
@@ -29,15 +29,15 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
 
   Future<void> _loadPharmacies() async {
     try {
-      final data = await ApiClient.findNearbyPharmacies(
+      final data = await SupabaseApi.findNearby(
         lat: 40.7128,
         lng: -74.0060,
-        radius: 20,
+        radiusKm: 20,
         medicineId: widget.medicine.id,
       );
       if (mounted) {
         setState(() {
-          _pharmacies = data.map((json) => Pharmacy.fromJson(json)).toList();
+          _pharmacies = data;
           _isLoading = false;
         });
       }

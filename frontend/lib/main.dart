@@ -1,16 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'core/api/supabase_client.dart';
 import 'core/auth/auth_provider.dart';
 import 'core/theme/theme_controller.dart';
-import 'core/theme/glacier_mint_theme.dart';
-import 'core/theme/warm_porcelain_theme.dart';
 import 'screens/auth/customer_login_screen.dart';
 import 'screens/auth/pharmacist_login_screen.dart';
 import 'screens/customer/medicine_search_screen.dart';
 import 'screens/pharmacist/dashboard_screen.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Initialize Supabase
+  await SupabaseApi.init(
+    url: const String.fromEnvironment('SUPABASE_URL', defaultValue: 'https://YOUR_PROJECT.supabase.co'),
+    anonKey: const String.fromEnvironment('SUPABASE_ANON_KEY', defaultValue: 'YOUR_ANON_KEY'),
+  );
+
   runApp(const PharmacyApp());
 }
 

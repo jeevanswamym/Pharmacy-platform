@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../core/api/api_client.dart';
+import '../../core/api/supabase_client.dart';
+import '../../core/auth/auth_provider.dart';
 import '../../models/inventory.dart';
 import '../../models/medicine.dart';
 import '../../widgets/primary_button.dart';
@@ -40,11 +41,15 @@ class _StockUpdateFormState extends State<StockUpdateForm> {
   }
 
   Future<void> _loadInventory() async {
+    final auth = context.read<AuthProvider>();
+    final pharmacyId = auth.userProfile?.pharmacyId;
+    if (pharmacyId == null) return;
+
     try {
-      final data = await ApiClient.getPharmacistInventory();
+      final data = await SupabaseApi.getInventory(pharmacyId);
       if (mounted) {
         setState(() {
-          _inventory = data.map((json) => Inventory.fromJson(json)).toList();
+          _inventory = data;
           _isLoadingInventory = false;
         });
       }
@@ -81,12 +86,12 @@ class _StockUpdateFormState extends State<StockUpdateForm> {
     setState(() => _isLoading = true);
 
     try {
-      await ApiClient.createBatch({
-        'inventoryId': _selectedInventory!.id,
-        'batchNumber': _batchNumberController.text.trim(),
-        'quantity': int.parse(_quantityController.text),
-        'expiryDate': _expiryDateController.text,
-      });
+      await SupabaseApi.createBatch(
+        inventoryId: _selectedInventory!.id,
+        batchNumber: _batchNumberController.text.trim(),
+        quantity: int.parse(_quantityController.text),
+        expiryDate: _expiryDateController.text,
+      );
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Batch added successfully')));

@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../core/api/api_client.dart';
+import '../../core/api/supabase_client.dart';
 import '../../core/auth/auth_provider.dart';
 import '../../models/inventory.dart';
 import '../../models/stock_alert.dart';
-import '../../widgets/alert_badge.dart';
 import '../../widgets/themed_card.dart';
 import 'stock_management_screen.dart';
 import 'expiry_monitor_screen.dart';
@@ -30,17 +29,20 @@ class _PharmacistDashboardScreenState extends State<PharmacistDashboardScreen> {
   }
 
   Future<void> _loadDashboard() async {
+    final auth = context.read<AuthProvider>();
+    final pharmacyId = auth.userProfile?.pharmacyId;
+    if (pharmacyId == null) return;
+
     try {
       final [inventory, alerts] = await Future.wait([
-        ApiClient.getPharmacistInventory(),
-        ApiClient.getAlertSummary(),
+        SupabaseApi.getInventory(pharmacyId),
+        SupabaseApi.getAlertSummary(pharmacyId),
       ]);
 
       if (mounted) {
-        final items = inventory.map((json) => Inventory.fromJson(json)).toList();
         setState(() {
-          _totalItems = items.length;
-          _lowStockCount = items.where((i) => i.isLowStock).length;
+          _totalItems = inventory.length;
+          _lowStockCount = inventory.where((i) => i.isLowStock).length;
           _expiryCount = alerts['expiry'] ?? 0;
           _isLoading = false;
         });
@@ -115,7 +117,7 @@ class _PharmacistDashboardScreenState extends State<PharmacistDashboardScreen> {
                             title: 'Expiring Soon',
                             value: '$_expiryCount',
                             icon: Icons.schedule,
-                            color: theme.extension<_ThemeColors>()?.warning ?? theme.colorScheme.primary,
+                            color: theme.colorScheme.primary,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -270,8 +272,4 @@ class _ActionCard extends StatelessWidget {
       ),
     );
   }
-}
-
-abstract class _ThemeColors extends ThemeExtension<_ThemeColors> {
-  Color? get warning;
 }

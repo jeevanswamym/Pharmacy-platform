@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../core/api/api_client.dart';
+import '../../core/api/supabase_client.dart';
+import '../../core/auth/auth_provider.dart';
 import '../../models/stock_alert.dart';
 import '../../models/inventory.dart';
 import '../../widgets/alert_badge.dart';
@@ -25,11 +26,19 @@ class _LowStockAlertsScreenState extends State<LowStockAlertsScreen> {
   }
 
   Future<void> _loadAlerts() async {
+    final auth = context.read<AuthProvider>();
+    final pharmacyId = auth.userProfile?.pharmacyId;
+    if (pharmacyId == null) return;
+
     try {
-      final data = await ApiClient.getAlerts(type: AlertType.lowStock, resolved: _showResolved);
+      final data = await SupabaseApi.getAlerts(
+        pharmacyId: pharmacyId,
+        type: AlertType.lowStock,
+        resolved: _showResolved,
+      );
       if (mounted) {
         setState(() {
-          _alerts = data.map((json) => StockAlert.fromJson(json)).toList();
+          _alerts = data;
           _isLoading = false;
         });
       }
@@ -43,7 +52,7 @@ class _LowStockAlertsScreenState extends State<LowStockAlertsScreen> {
 
   Future<void> _resolveAlert(String alertId) async {
     try {
-      await ApiClient.resolveAlert(alertId);
+      await SupabaseApi.resolveAlert(alertId);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Alert resolved')));
         _loadAlerts();

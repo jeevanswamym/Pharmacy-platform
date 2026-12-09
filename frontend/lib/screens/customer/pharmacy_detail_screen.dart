@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../core/api/api_client.dart';
+import '../../core/api/supabase_client.dart';
 import '../../models/medicine.dart';
 import '../../models/pharmacy.dart';
 import '../../widgets/themed_card.dart';
@@ -20,7 +20,7 @@ class PharmacyDetailScreen extends StatefulWidget {
 }
 
 class _PharmacyDetailScreenState extends State<PharmacyDetailScreen> {
-  Map<String, dynamic>? _stock;
+  Inventory? _stock;
   bool _isLoading = true;
 
   @override
@@ -31,7 +31,7 @@ class _PharmacyDetailScreenState extends State<PharmacyDetailScreen> {
 
   Future<void> _loadStock() async {
     try {
-      final data = await ApiClient.getPharmacyStock(widget.pharmacy.id, medicineId: widget.medicine.id);
+      final data = await SupabaseApi.getPharmacyStock(widget.pharmacy.id, medicineId: widget.medicine.id);
       if (mounted && data.isNotEmpty) {
         setState(() {
           _stock = data.first;
@@ -124,14 +124,14 @@ class _PharmacyDetailScreenState extends State<PharmacyDetailScreen> {
                     ThemedCard(
                       child: Column(
                         children: [
-                          _buildStockRow('In Stock', '${_stock!['quantity_on_hand'] ?? 0} units', Icons.check_circle, theme.colorScheme.primary),
+                          _buildStockRow('In Stock', '${_stock!.quantityOnHand} units', Icons.check_circle, theme.colorScheme.primary),
                           const Divider(height: 24),
-                          _buildStockRow('Low Stock Threshold', '${_stock!['low_stock_threshold'] ?? 0} units', Icons.warning_amber, theme.colorScheme.primary),
-                          if (_stock!['medicine'] != null) ...[
+                          _buildStockRow('Low Stock Threshold', '${_stock!.lowStockThreshold} units', Icons.warning_amber, theme.colorScheme.primary),
+                          if (_stock!.medicine != null) ...[
                             const Divider(height: 24),
-                            _buildStockRow('Form', _stock!['medicine']['form'] ?? 'N/A', Icons.medication, theme.colorScheme.primary),
+                            _buildStockRow('Form', _stock!.medicine!.form ?? 'N/A', Icons.medication, theme.colorScheme.primary),
                             const Divider(height: 24),
-                            _buildStockRow('Strength', _stock!['medicine']['strength'] ?? 'N/A', Icons.straighten, theme.colorScheme.primary),
+                            _buildStockRow('Strength', _stock!.medicine!.strength ?? 'N/A', Icons.straighten, theme.colorScheme.primary),
                           ],
                         ],
                       ),

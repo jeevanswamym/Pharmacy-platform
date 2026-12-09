@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../core/api/api_client.dart';
-import '../../models/inventory.dart';
+import '../../core/api/supabase_client.dart';
+import '../../core/auth/auth_provider.dart'
+    .models/inventory.dart';
 import '../../models/batch.dart';
 import '../../models/medicine.dart';
 import '../../widgets/themed_card.dart';
@@ -35,11 +36,15 @@ class _StockManagementScreenState extends State<StockManagementScreen> with Sing
   }
 
   Future<void> _loadInventory() async {
+    final auth = context.read<AuthProvider>();
+    final pharmacyId = auth.userProfile?.pharmacyId;
+    if (pharmacyId == null) return;
+
     try {
-      final data = await ApiClient.getPharmacistInventory();
+      final data = await SupabaseApi.getInventory(pharmacyId);
       if (mounted) {
         setState(() {
-          _inventory = data.map((json) => Inventory.fromJson(json)).toList();
+          _inventory = data;
           _isLoading = false;
         });
       }
@@ -84,7 +89,7 @@ class _StockManagementScreenState extends State<StockManagementScreen> with Sing
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.inventory_2_outlined, size: 64, color: Theme.of(context).textTheme.bodySmall?.color),
+            Icon(Icons.inventory_2_outlined, size: 64, color: theme.textTheme.bodySmall?.color),
             const SizedBox(height: 16),
             Text('No inventory items found'),
           ],
@@ -109,10 +114,10 @@ class _StockManagementScreenState extends State<StockManagementScreen> with Sing
                       width: 48,
                       height: 48,
                       decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.primaryContainer,
+                        color: theme.colorScheme.primaryContainer,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(Icons.medication, color: Theme.of(context).colorScheme.primary),
+                      child: Icon(Icons.medication, color: theme.colorScheme.primary),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -121,11 +126,11 @@ class _StockManagementScreenState extends State<StockManagementScreen> with Sing
                         children: [
                           Text(
                             item.medicine?.brandName ?? 'Unknown',
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                           ),
                           Text(
                             item.medicine?.genericName ?? '',
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).textTheme.bodySmall?.color),
+                            style: theme.textTheme.bodyMedium?.copyWith(color: theme.textTheme.bodySmall?.color),
                           ),
                         ],
                       ),
@@ -134,14 +139,14 @@ class _StockManagementScreenState extends State<StockManagementScreen> with Sing
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
                         color: item.isLowStock
-                            ? Theme.of(context).colorScheme.error.withOpacity(0.1)
-                            : Theme.of(context).colorScheme.secondary.withOpacity(0.1),
+                            ? theme.colorScheme.error.withOpacity(0.1)
+                            : theme.colorScheme.secondary.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
                         item.isLowStock ? 'LOW STOCK' : 'IN STOCK',
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: item.isLowStock ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.secondary,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: item.isLowStock ? theme.colorScheme.error : theme.colorScheme.secondary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -155,21 +160,21 @@ class _StockManagementScreenState extends State<StockManagementScreen> with Sing
                       child: _StatItem(
                         label: 'On Hand',
                         value: '${item.quantityOnHand}',
-                        color: Theme.of(context).colorScheme.primary,
+                        color: theme.colorScheme.primary,
                       ),
                     ),
                     Expanded(
                       child: _StatItem(
                         label: 'Threshold',
                         value: '${item.lowStockThreshold}',
-                        color: Theme.of(context).colorScheme.primary,
+                        color: theme.colorScheme.primary,
                       ),
                     ),
                     Expanded(
                       child: _StatItem(
                         label: 'Batches',
                         value: '${item.batches.length}',
-                        color: Theme.of(context).colorScheme.primary,
+                        color: theme.colorScheme.primary,
                       ),
                     ),
                   ],
@@ -178,7 +183,7 @@ class _StockManagementScreenState extends State<StockManagementScreen> with Sing
                   const SizedBox(height: 12),
                   const Divider(),
                   const SizedBox(height: 8),
-                  Text('Batches', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+                  Text('Batches', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 8),
                   ...item.batches.map((batch) => _BatchRow(batch: batch)).toList(),
                 ],
@@ -231,7 +236,7 @@ class _BatchRow extends StatelessWidget {
       statusColor = theme.colorScheme.error;
       statusText = 'EXPIRED';
     } else if (isExpiring) {
-      statusColor = theme.extension<_ThemeColors>()?.warning ?? theme.colorScheme.primary;
+      statusColor = theme.colorScheme.primary;
       statusText = 'Expires in ${batch.daysUntilExpiry} days';
     } else {
       statusColor = theme.colorScheme.secondary;
@@ -269,8 +274,4 @@ class _BatchRow extends StatelessWidget {
       ),
     );
   }
-}
-
-abstract class _ThemeColors extends ThemeExtension<_ThemeColors> {
-  Color? get warning;
 }

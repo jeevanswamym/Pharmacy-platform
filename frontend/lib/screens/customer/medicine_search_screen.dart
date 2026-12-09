@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../core/api/api_client.dart';
+import '../../core/api/supabase_client.dart';
 import '../../core/auth/auth_provider.dart';
 import '../../models/medicine.dart';
 import '../../widgets/search_bar_field.dart';
@@ -41,8 +41,7 @@ class _MedicineSearchScreenState extends State<MedicineSearchScreen> {
     });
 
     try {
-      final data = await ApiClient.searchMedicines(query);
-      final medicines = data.map((json) => Medicine.fromJson(json)).toList();
+      final medicines = await SupabaseApi.searchMedicines(query);
       if (mounted && query == _lastQuery) {
         setState(() {
           _results = medicines;

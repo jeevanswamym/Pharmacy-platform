@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../core/api/api_client.dart';
+import '../../core/api/supabase_client.dart';
+import '../../core/auth/auth_provider.dart';
 import '../../models/batch.dart';
 import '../../models/inventory.dart';
 import '../../widgets/alert_badge.dart';
@@ -25,15 +26,30 @@ class _ExpiryMonitorScreenState extends State<ExpiryMonitorScreen> {
   }
 
   Future<void> _loadExpiringBatches() async {
+    final auth = context.read<AuthProvider>();
+    final pharmacyId = auth.userProfile?.pharmacyId;
+    if (pharmacyId == null) return;
+
     try {
-      final data = await ApiClient.checkExpiry(days: _daysAhead);
+      await SupabaseApi.checkExpiryAlerts(pharmacyId);
+      final data = await SupabaseApi.getAlerts(
+        pharmacyId: pharmacyId,
+        type: AlertType.expiry,
+        resolved: false,
+      );
+
       if (mounted) {
         final batches = <Batch>[];
-        for (final item in data) {
-          if (item['batch'] != null) {
-            batches.add(Batch.fromJson(item['batch']));
+        for (final alert in data) {
+          if (alert.inventory?.batches != null) {
+            for (final batch in alert.inventory!.batches) {
+              if (batch.daysUntilExpiry <= _daysAhead) {
+                batches.add(batch);
+              }
+            }
           }
         }
+        batches.sort((a, b) => a.expiryDate.compareTo(b.expiryDate));
         setState(() {
           _expiringBatches = batches;
           _isLoading = false;
@@ -178,7 +194,7 @@ class _ExpiryMonitorScreenState extends State<ExpiryMonitorScreen> {
                                   label: 'Days Left',
                                   value: batch.daysUntilExpiry.toString(),
                                   icon: isExpired ? Icons.error : Icons.hourglass_bottom,
-                                  valueColor: isExpired ? theme.colorScheme.error : (isExpiring ? (theme.extension<_ThemeColors>()?.warning ?? theme.colorScheme.primary) : theme.colorScheme.secondary),
+                                  valueColor: isExpired ? theme.colorScheme.error : (isExpiring ? theme.colorScheme.primary : theme.colorScheme.secondary),
                                 ),
                               ),
                             ],

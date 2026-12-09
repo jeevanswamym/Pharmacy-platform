@@ -51,4 +51,17 @@ class UserProfile {
       role: json['role'],
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'full_name': fullName,
+      'email': email,
+      'phone': phone,
+      'license_number': licenseNumber,
+      'pharmacy_id': pharmacyId,
+      'pharmacy_name': pharmacyName,
+      'role': role,
+    };
+  }
 }
