@@ -4,7 +4,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../models/auth.dart';
 
 class ApiClient {
-  static const String baseUrl = 'http://localhost:3000/api';
+  static const String baseUrl = 'https://pharmacy-platform-8lxy.vercel.app/';
   static const _storage = FlutterSecureStorage();
 
   static Future<String?> getToken() async {
