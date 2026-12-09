@@ -21,7 +21,7 @@ dependencies:
   shimmer: ^3.0.0
   pull_to_refresh: ^2.0.0
   fluttertoast: ^8.2.4
-  supabase_flutter: ^2.15.4
+  supabase_flutter: ^2.3.4
 
 dev_dependencies:
   flutter_test:
