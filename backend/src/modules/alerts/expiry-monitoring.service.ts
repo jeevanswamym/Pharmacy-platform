@@ -50,7 +50,7 @@ export class ExpiryMonitoringService {
           pharmacyId: batch.inventory.pharmacyId,
           inventoryId: batch.inventoryId,
           alertType: AlertType.EXPIRY,
-          message: `Expiring soon: ${batch.inventory.medicine?.brand_name || batch.inventory.medicineId} (Batch: ${batch.batchNumber}) expires in ${daysUntilExpiry} days`,
+          message: `Expiring soon: ${batch.inventory.medicine?.brandName || batch.inventory.medicineId} (Batch: ${batch.batchNumber}) expires in ${daysUntilExpiry} days`,
         });
         await this.stockAlertRepository.save(alert);
       }

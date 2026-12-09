@@ -1,4 +1,4 @@
-import { IsUUID, IsInt, Min, IsDateString, IsOptional } from 'class-validator';
+import { IsUUID, IsInt, Min, IsDateString, IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateBatchDto {

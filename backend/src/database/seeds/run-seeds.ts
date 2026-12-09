@@ -1,14 +1,14 @@
 import { DataSource } from 'typeorm';
 import * as bcrypt from 'bcrypt';
-import { Customer } from '../src/modules/auth/entities/customer.entity';
-import { Pharmacist } from '../src/modules/auth/entities/pharmacist.entity';
-import { Pharmacy } from '../src/modules/pharmacies/entities/pharmacy.entity';
-import { Medicine } from '../src/modules/medicines/entities/medicine.entity';
-import { Inventory } from '../src/modules/inventory/entities/inventory.entity';
-import { Batch } from '../src/modules/inventory/entities/batch.entity';
-import { StockAlert } from '../src/modules/alerts/entities/stock-alert.entity';
-import { AlertType } from '../src/modules/alerts/entities/stock-alert.entity';
-import { PharmacistRole } from '../src/modules/auth/entities/pharmacist.entity';
+import { Customer } from '../../modules/auth/entities/customer.entity';
+import { Pharmacist } from '../../modules/auth/entities/pharmacist.entity';
+import { Pharmacy } from '../../modules/pharmacies/entities/pharmacy.entity';
+import { Medicine } from '../../modules/medicines/entities/medicine.entity';
+import { Inventory } from '../../modules/inventory/entities/inventory.entity';
+import { Batch } from '../../modules/inventory/entities/batch.entity';
+import { StockAlert } from '../../modules/alerts/entities/stock-alert.entity';
+import { AlertType } from '../../modules/alerts/entities/stock-alert.entity';
+import { PharmacistRole } from '../../modules/auth/entities/pharmacist.entity';
 
 const dataSource = new DataSource({
   type: 'postgres',
@@ -218,42 +218,42 @@ async function seed() {
       pharmacyId: pharmacies[0].id,
       inventoryId: inventories[2].id,
       alertType: AlertType.LOW_STOCK,
-      message: `Low stock: ${medicines[2].brand_name} has 5 units (threshold: 15)`,
+      message: `Low stock: ${medicines[2].brandName} has 5 units (threshold: 15)`,
       isResolved: false,
     },
     {
       pharmacyId: pharmacies[1].id,
       inventoryId: inventories[13].id,
       alertType: AlertType.LOW_STOCK,
-      message: `Low stock: ${medicines[3].brand_name} has 8 units (threshold: 15)`,
+      message: `Low stock: ${medicines[3].brandName} has 8 units (threshold: 15)`,
       isResolved: false,
     },
     {
       pharmacyId: pharmacies[2].id,
       inventoryId: inventories[26].id,
       alertType: AlertType.LOW_STOCK,
-      message: `Low stock: ${medicines[6].brand_name} has 12 units (threshold: 15)`,
+      message: `Low stock: ${medicines[6].brandName} has 12 units (threshold: 15)`,
       isResolved: false,
     },
     {
       pharmacyId: pharmacies[0].id,
       inventoryId: inventories[2].id,
       alertType: AlertType.EXPIRY,
-      message: `Expiring soon: ${medicines[2].brand_name} (Batch: BATCH-003) expires in 15 days`,
+      message: `Expiring soon: ${medicines[2].brandName} (Batch: BATCH-003) expires in 15 days`,
       isResolved: false,
     },
     {
       pharmacyId: pharmacies[1].id,
       inventoryId: inventories[4].id,
       alertType: AlertType.EXPIRY,
-      message: `Expiring soon: ${medicines[4].brand_name} (Batch: BATCH-005) expires in 15 days`,
+      message: `Expiring soon: ${medicines[4].brandName} (Batch: BATCH-005) expires in 15 days`,
       isResolved: false,
     },
     {
       pharmacyId: pharmacies[1].id,
       inventoryId: inventories[13].id,
       alertType: AlertType.EXPIRY,
-      message: `Expiring soon: ${medicines[3].brand_name} (Batch: BATCH-007) expires in 15 days`,
+      message: `Expiring soon: ${medicines[3].brandName} (Batch: BATCH-007) expires in 15 days`,
       isResolved: false,
     },
   ]);

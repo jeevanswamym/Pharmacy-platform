@@ -19,7 +19,7 @@ export class MedicinesService {
 
   async findAll(): Promise<Medicine[]> {
     return this.medicineRepository.find({
-      order: { generic_name: 'ASC' },
+      order: { genericName: 'ASC' },
     });
   }
 

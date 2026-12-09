@@ -17,7 +17,7 @@ export class RegisterPharmacistDto {
   @IsString()
   @MinLength(5)
   @MaxLength(100)
-  license_number: string;
+  licenseNumber: string;
 
   @ApiProperty({ example: 'jane@pharmacy.com' })
   @IsEmail()

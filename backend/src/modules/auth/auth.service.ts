@@ -40,7 +40,7 @@ export class AuthService {
   async loginCustomer(dto: LoginCustomerDto) {
     const customer = await this.customerRepository.findOne({
       where: { email: dto.email },
-      select: ['id', 'full_name', 'email', 'phone', 'password_hash', 'created_at'],
+      select: ['id', 'full_name', 'email', 'phone', 'passwordHash', 'createdAt'],
     });
     if (!customer) {
       throw new UnauthorizedException('Invalid credentials');
@@ -76,13 +76,13 @@ export class AuthService {
       where: { email: dto.email },
       select: [
         'id',
-        'pharmacy_id',
+        'pharmacyId',
         'full_name',
-        'license_number',
+        'licenseNumber',
         'email',
-        'password_hash',
+        'passwordHash',
         'role',
-        'created_at',
+        'createdAt',
       ],
       relations: ['pharmacy'],
     });
@@ -131,7 +131,7 @@ export class AuthService {
     const payload = {
       sub: pharmacist.id,
       email: pharmacist.email,
-      pharmacyId: pharmacist.pharmacy_id,
+      pharmacyId: pharmacist.pharmacyId,
       role: pharmacist.role,
     };
     return {
@@ -140,8 +140,8 @@ export class AuthService {
         id: pharmacist.id,
         fullName: pharmacist.full_name,
         email: pharmacist.email,
-        licenseNumber: pharmacist.license_number,
-        pharmacyId: pharmacist.pharmacy_id,
+        licenseNumber: pharmacist.licenseNumber,
+        pharmacyId: pharmacist.pharmacyId,
         pharmacyName: pharmacist.pharmacy?.name,
         role: pharmacist.role,
       },

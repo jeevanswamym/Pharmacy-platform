@@ -6,11 +6,11 @@ export class UpdateInventoryDto {
   @IsOptional()
   @IsInt()
   @Min(0)
-  quantity_on_hand?: number;
+  quantityOnHand?: number;
 
   @ApiProperty({ example: 15, required: false })
   @IsOptional()
   @IsInt()
   @Min(1)
-  low_stock_threshold?: number;
+  lowStockThreshold?: number;
 }

@@ -24,7 +24,7 @@ export class InventoryService {
     return this.inventoryRepository.find({
       where: { pharmacyId },
       relations: ['medicine', 'batches'],
-      order: { medicine: { generic_name: 'ASC' } },
+      order: { medicine: { genericName: 'ASC' } },
     });
   }
 
@@ -78,7 +78,7 @@ export class InventoryService {
           pharmacyId: inventory.pharmacyId,
           inventoryId: inventory.id,
           alertType: AlertType.LOW_STOCK,
-          message: `Low stock: ${inventory.medicine?.brand_name || inventory.medicineId} has ${inventory.quantityOnHand} units (threshold: ${inventory.lowStockThreshold})`,
+          message: `Low stock: ${inventory.medicine?.brandName || inventory.medicineId} has ${inventory.quantityOnHand} units (threshold: ${inventory.lowStockThreshold})`,
         });
         await this.stockAlertRepository.save(alert);
       }
@@ -105,7 +105,6 @@ export class InventoryService {
 
     const batch = this.batchRepository.create({
       ...dto,
-      pharmacyId: inventory.pharmacyId,
     });
     const savedBatch = await this.batchRepository.save(batch);
 
@@ -189,7 +188,7 @@ export class InventoryService {
           pharmacyId,
           inventoryId: batch.inventoryId,
           alertType: AlertType.EXPIRY,
-          message: `Expiring soon: ${batch.inventory.medicine?.brand_name || batch.inventory.medicineId} (Batch: ${batch.batchNumber}) expires in ${daysUntilExpiry} days`,
+          message: `Expiring soon: ${batch.inventory.medicine?.brandName || batch.inventory.medicineId} (Batch: ${batch.batchNumber}) expires in ${daysUntilExpiry} days`,
         });
         await this.stockAlertRepository.save(alert);
         alerts.push(alert);
