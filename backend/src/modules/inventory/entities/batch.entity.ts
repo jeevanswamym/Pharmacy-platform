@@ -10,17 +10,17 @@ import {
 import { Inventory } from './inventory.entity';
 
 @Entity('batches')
-@Index(['expiry_date'])
-@Index(['inventory_id'])
+@Index(['expiryDate'])
+@Index(['inventoryId'])
 export class Batch {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
   @ManyToOne(() => Inventory, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'inventory_id' })
+  @JoinColumn({ name: 'inventoryId' })
   inventory: Inventory;
 
-  @Column({ name: 'inventory_id' })
+  @Column({ name: 'inventoryId' })
   inventoryId: string;
 
   @Column({ name: 'batch_number', length: 100 })
@@ -29,9 +29,9 @@ export class Batch {
   @Column({ type: 'int', default: 0 })
   quantity: number;
 
-  @Column({ name: 'expiry_date', type: 'date' })
+  @Column({ name: 'expiryDate', type: 'date' })
   expiryDate: Date;
 
-  @CreateDateColumn({ name: 'created_at' })
+  @CreateDateColumn({ name: 'createdAt' })
   createdAt: Date;
 }

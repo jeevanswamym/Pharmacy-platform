@@ -11,7 +11,7 @@ import { Pharmacist } from '../../auth/entities/pharmacist.entity';
 
 @Entity('pharmacies')
 @Index(['latitude', 'longitude'])
-@Index(['is_active'])
+@Index(['isActive'])
 export class Pharmacy {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -31,10 +31,10 @@ export class Pharmacy {
   @Column({ length: 20 })
   phone: string;
 
-  @Column({ name: 'is_active', default: true })
+  @Column({ name: 'isActive', default: true })
   isActive: boolean;
 
-  @CreateDateColumn({ name: 'created_at' })
+  @CreateDateColumn({ name: 'createdAt' })
   createdAt: Date;
 
   @OneToMany(() => Inventory, (inventory) => inventory.pharmacy)

@@ -18,22 +18,22 @@ export enum PharmacistRole {
 
 @Entity('pharmacists')
 @Index(['email'], { unique: true })
-@Index(['license_number'], { unique: true })
+@Index(['licenseNumber'], { unique: true })
 export class Pharmacist {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
   @ManyToOne(() => Pharmacy, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'pharmacy_id' })
+  @JoinColumn({ name: 'pharmacyId' })
   pharmacy: Pharmacy;
 
-  @Column({ name: 'pharmacy_id' })
+  @Column({ name: 'pharmacyId' })
   pharmacyId: string;
 
   @Column({ length: 255 })
   full_name: string;
 
-  @Column({ name: 'license_number', length: 100 })
+  @Column({ name: 'licenseNumber', length: 100 })
   licenseNumber: string;
 
   @Column({ length: 255 })
@@ -50,6 +50,6 @@ export class Pharmacist {
   })
   role: PharmacistRole;
 
-  @CreateDateColumn({ name: 'created_at' })
+  @CreateDateColumn({ name: 'createdAt' })
   createdAt: Date;
 }

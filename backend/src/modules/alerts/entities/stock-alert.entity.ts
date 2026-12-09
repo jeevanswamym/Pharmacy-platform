@@ -16,31 +16,31 @@ export enum AlertType {
 }
 
 @Entity('stock_alerts')
-@Index(['pharmacy_id'])
-@Index(['inventory_id'])
-@Index(['alert_type'])
-@Index(['is_resolved'])
-@Index(['created_at'])
+@Index(['pharmacyId'])
+@Index(['inventoryId'])
+@Index(['alertType'])
+@Index(['isResolved'])
+@Index(['createdAt'])
 export class StockAlert {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
   @ManyToOne(() => Pharmacy, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'pharmacy_id' })
+  @JoinColumn({ name: 'pharmacyId' })
   pharmacy: Pharmacy;
 
-  @Column({ name: 'pharmacy_id' })
+  @Column({ name: 'pharmacyId' })
   pharmacyId: string;
 
   @ManyToOne(() => Inventory, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'inventory_id' })
+  @JoinColumn({ name: 'inventoryId' })
   inventory: Inventory;
 
-  @Column({ name: 'inventory_id' })
+  @Column({ name: 'inventoryId' })
   inventoryId: string;
 
   @Column({
-    name: 'alert_type',
+    name: 'alertType',
     type: 'enum',
     enum: AlertType,
   })
@@ -49,9 +49,9 @@ export class StockAlert {
   @Column('text')
   message: string;
 
-  @Column({ name: 'is_resolved', default: false })
+  @Column({ name: 'isResolved', default: false })
   isResolved: boolean;
 
-  @CreateDateColumn({ name: 'created_at' })
+  @CreateDateColumn({ name: 'createdAt' })
   createdAt: Date;
 }

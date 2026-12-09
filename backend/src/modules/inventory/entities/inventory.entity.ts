@@ -15,35 +15,35 @@ import { Medicine } from '../../medicines/entities/medicine.entity';
 import { Batch } from './batch.entity';
 
 @Entity('inventory')
-@Unique(['pharmacy_id', 'medicine_id'])
-@Index(['pharmacy_id'])
-@Index(['medicine_id'])
-@Index(['quantity_on_hand'])
+@Unique(['pharmacyId', 'medicineId'])
+@Index(['pharmacyId'])
+@Index(['medicineId'])
+@Index(['quantityOnHand'])
 export class Inventory {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
   @ManyToOne(() => Pharmacy, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'pharmacy_id' })
+  @JoinColumn({ name: 'pharmacyId' })
   pharmacy: Pharmacy;
 
-  @Column({ name: 'pharmacy_id' })
+  @Column({ name: 'pharmacyId' })
   pharmacyId: string;
 
   @ManyToOne(() => Medicine, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'medicine_id' })
+  @JoinColumn({ name: 'medicineId' })
   medicine: Medicine;
 
-  @Column({ name: 'medicine_id' })
+  @Column({ name: 'medicineId' })
   medicineId: string;
 
-  @Column({ name: 'quantity_on_hand', type: 'int', default: 0 })
+  @Column({ name: 'quantityOnHand', type: 'int', default: 0 })
   quantityOnHand: number;
 
   @Column({ name: 'low_stock_threshold', type: 'int', default: 10 })
   lowStockThreshold: number;
 
-  @CreateDateColumn({ name: 'created_at' })
+  @CreateDateColumn({ name: 'createdAt' })
   createdAt: Date;
 
   @UpdateDateColumn({ name: 'updated_at' })

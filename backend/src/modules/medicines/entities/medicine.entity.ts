@@ -5,21 +5,21 @@ import {
   CreateDateColumn,
   Index,
   OneToMany,
-} from 'typeorm';
-import { Inventory } from '../../inventory/entities/inventory.entity';
+} from "typeorm";
+import { Inventory } from "../../inventory/entities/inventory.entity";
 
-@Entity('medicines')
-@Index(['generic_name'])
-@Index(['brand_name'])
-@Index(['requires_rx'])
+@Entity("medicines")
+@Index(["genericName"])
+@Index(["brandName"])
+@Index(["requiresRx"])
 export class Medicine {
-  @PrimaryGeneratedColumn('uuid')
+  @PrimaryGeneratedColumn("uuid")
   id: string;
 
-  @Column({ name: 'brand_name', length: 255 })
+  @Column({ name: "brand_name", length: 255 })
   brandName: string;
 
-  @Column({ name: 'generic_name', length: 255 })
+  @Column({ name: "generic_name", length: 255 })
   genericName: string;
 
   @Column({ length: 255, nullable: true })
@@ -31,10 +31,10 @@ export class Medicine {
   @Column({ length: 50, nullable: true })
   strength: string;
 
-  @Column({ name: 'requires_rx', default: false })
+  @Column({ name: "requires_rx", default: false })
   requiresRx: boolean;
 
-  @CreateDateColumn({ name: 'created_at' })
+  @CreateDateColumn({ name: "created_at" })
   createdAt: Date;
 
   @OneToMany(() => Inventory, (inventory) => inventory.medicine)
