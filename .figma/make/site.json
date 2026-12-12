@@ -1,0 +1,10 @@
+{
+  "description": "Find medicines in stock at nearby pharmacies, while pharmacists manage inventory, track expiring products, and resolve low-stock alerts.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

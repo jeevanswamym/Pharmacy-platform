@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter);
+}
+
+:root,
+.theme-customer {
+  --primary: #6ee7b7;
+  --primary-dark: #047857;
+  --secondary: #d4f1f4;
+  --accent: #0f7776;
+  --accent-shadow: rgb(14 116 115 / 0.22);
+  --background: #f0fdfa;
+  --surface: #ffffff;
+  --surface-glass: rgb(255 255 255 / 0.82);
+  --text: #0f172a;
+  --muted: #526277;
+  --line: rgb(15 118 110 / 0.15);
+  --focus: rgb(14 165 164 / 0.15);
+  --radius: 1rem;
+  --radius-sm: 0.75rem;
+  --shadow-card: 0 18px 55px rgb(15 118 110 / 0.09);
+}
+
+.theme-pharmacist {
+  --primary: #e8d5c4;
+  --primary-dark: #9a6747;
+  --secondary: #fbf7f0;
+  --accent: #9a5728;
+  --accent-shadow: rgb(154 87 40 / 0.22);
+  --background: #fdf9f4;
+  --surface: #ffffff;
+  --surface-glass: rgb(255 255 255 / 0.84);
+  --text: #3e2c23;
+  --muted: #765c4d;
+  --line: rgb(184 115 51 / 0.16);
+  --focus: rgb(184 115 51 / 0.14);
+  --radius: 0.875rem;
+  --radius-sm: 0.7rem;
+  --shadow-card: 0 18px 55px rgb(92 58 38 / 0.08);
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--text);
+    font-family: var(--font-inter), Inter, sans-serif;
+  }
+
+  ::selection {
+    background: var(--primary);
+    color: var(--text);
+  }
+}
+
+.ambient-grid {
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: linear-gradient(to bottom, black, transparent 80%);
+}
+
+.map-canvas {
+  background:
+    radial-gradient(circle at 75% 22%, var(--primary) 0 4%, transparent 4.4%),
+    radial-gradient(circle at 30% 60%, var(--accent) 0 3%, transparent 3.4%),
+    linear-gradient(115deg, transparent 45%, var(--line) 46% 48%, transparent 49%),
+    linear-gradient(25deg, transparent 60%, var(--line) 61% 63%, transparent 64%),
+    var(--secondary);
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--secondary);
+}
+
+.skeleton::after {
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.7), transparent);
+  animation: shimmer 1.5s infinite;
+  content: "";
+}
+
+.figma-custom-code-fragment {
+  display: contents;
+}
+
+.figma-bypass-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 2147483647;
+  transform: translateY(-150%);
+  border-radius: 6px;
+  background: #111827;
+  color: #fff;
+  padding: 8px 12px;
+  font: 600 14px/1.2 system-ui, sans-serif;
+  text-decoration: none;
+}
+
+.figma-bypass-link:focus {
+  transform: translateY(0);
+}
