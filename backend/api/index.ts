@@ -38,7 +38,7 @@ export default async function handler(req: any, res: any) {
 
     const document = SwaggerModule.createDocument(app, config);
 
-    SwaggerModule.setup("api/docs", app, document);
+    SwaggerModule.setup("docs", app, document, { useGlobalPrefix: true });
 
     await app.init();
 
